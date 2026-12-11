@@ -1,0 +1,55 @@
+name: Build SPCB Guide APK
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      # Optional: add SIGNING_KEY + SIGNING_PASSWORD repo secrets so new versions install over the old app
+      - name: Prepare signing key
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+        run: |
+          if [ -n "$SIGNING_KEY" ]; then
+            echo "$SIGNING_KEY" | base64 -d > "$RUNNER_TEMP/spcb.jks"
+            echo "SPCB_KEYSTORE=$RUNNER_TEMP/spcb.jks" >> "$GITHUB_ENV"
+          else
+            echo "::warning::SIGNING_KEY secret missing - using a temporary key (uninstall the old app before installing a new build)"
+          fi
+
+      - name: Build APK
+        env:
+          SPCB_KEY_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: dart tool/build.dart
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SPCB-Guide-apk
+          path: dist/SPCB-Guide.apk
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: SPCB Guide 1.0.${{ github.run_number }}
+          files: dist/SPCB-Guide.apk
+          make_latest: true
