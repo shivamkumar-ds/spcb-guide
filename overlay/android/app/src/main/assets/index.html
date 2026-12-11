@@ -43,6 +43,7 @@ main{padding:12px 12px 40px;max-width:560px;margin:0 auto}
  <div class="tile" data-go="kyc"><span class="ic">📄</span>KYC Documents<small>By constitution type</small></div>
  <div class="tile" data-go="products"><span class="ic">⭐</span>Products &amp; Contacts<small>POS, soundbox, salary a/c</small></div>
 </div>
+<p class="hint" id="updrow"><a href="#" id="upd" style="display:none;color:var(--navy);font-weight:600">Check for updates</a> <span id="ver"></span></p>
 <p class="hint">All figures are indicative. Final terms follow the bank's current policy. You can edit rates in the "Interest Rates" section.</p>
 </section>
 
@@ -62,6 +63,7 @@ input,select{width:100%;font-size:17px;padding:10px 12px;border:1px solid var(--
 .kv{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.12);gap:10px}
 .kv:last-child{border:0}.kv b{text-align:right}
 .note{font-size:12.5px;color:var(--mu);margin:6px 2px}
+.note.words{color:#a85b00;font-weight:600;margin:3px 2px 0}
 .tip{background:#FFF4E5;border-left:4px solid var(--or);border-radius:8px;padding:10px 12px;font-size:13.5px;margin-bottom:12px}
 .tip b{color:#a85b00}
 .seg{display:flex;border:1px solid var(--navy);border-radius:10px;overflow:hidden;margin-bottom:6px}
@@ -75,7 +77,7 @@ input,select{width:100%;font-size:17px;padding:10px 12px;border:1px solid var(--
 </style>
 <div class="card">
  <div class="seg" id="fdMode"><button class="on" data-m="cum">Cumulative</button><button data-m="pay">Quarterly payout</button></div>
- <label>Deposit amount (₹)</label><input id="fdP" type="number" inputmode="decimal" value="100000">
+ <label>Deposit amount (₹)</label><input id="fdP" type="text" inputmode="numeric" class="money" value="1,00,000">
  <label>Interest rate (% p.a.)</label><input id="fdR" type="number" inputmode="decimal" step="0.05" value="7.00">
  <div class="chips" id="fdChips"></div>
  <label>Tenure</label>
@@ -91,7 +93,7 @@ input,select{width:100%;font-size:17px;padding:10px 12px;border:1px solid var(--
  <div class="seg" id="emiMode"><button class="on" data-m="emi">Find EMI</button><button data-m="amt">Find loan amount</button></div>
  <label>Loan type</label><select id="emiType"></select>
  <div id="emiLimit" class="note"></div>
- <label id="emiAmtL">Loan amount (₹)</label><input id="emiP" type="number" inputmode="decimal" value="2500000">
+ <label id="emiAmtL">Loan amount (₹)</label><input id="emiP" type="text" inputmode="numeric" class="money" value="25,00,000">
  <label>Interest rate (% p.a.)</label><input id="emiR" type="number" inputmode="decimal" step="0.05" value="7.40">
  <label>Tenure</label>
  <div class="row"><input id="emiY" type="number" inputmode="numeric" placeholder="Years" value="20"><input id="emiM" type="number" inputmode="numeric" placeholder="Months" value="0"></div>
@@ -104,16 +106,16 @@ input,select{width:100%;font-size:17px;padding:10px 12px;border:1px solid var(--
 <div class="tip"><b>What take-over means:</b> the customer's loan runs at another bank and we bring it to ours at a lower rate. First ask for the outstanding amount and the current rate.</div>
 <div class="card">
  <h3>Customer's current loan</h3>
- <label>Outstanding principal (₹)</label><input id="toP" type="number" inputmode="decimal" value="3000000">
+ <label>Outstanding principal (₹)</label><input id="toP" type="text" inputmode="numeric" class="money" value="30,00,000">
  <label>Current rate (% p.a.)</label><input id="toR1" type="number" inputmode="decimal" step="0.05" value="9.00">
  <label>Remaining tenure</label>
  <div class="row"><input id="toY" type="number" inputmode="numeric" placeholder="Years" value="20"><input id="toM" type="number" inputmode="numeric" placeholder="Months" value="0"></div>
- <label>Current EMI (₹) <span style="color:#999">(optional, calculated if left blank)</span></label><input id="toE" type="number" inputmode="decimal" placeholder="Optional">
+ <label>Current EMI (₹) <span style="color:#999">(optional, calculated if left blank)</span></label><input id="toE" type="text" inputmode="numeric" class="money" placeholder="Optional">
 </div>
 <div class="card">
  <h3>Our offer</h3>
  <label>Our rate (% p.a.)</label><input id="toR2" type="number" inputmode="decimal" step="0.05" value="7.50">
- <label>One-time costs (₹) <span style="color:#999">(processing, legal, etc.)</span></label><input id="toC" type="number" inputmode="decimal" value="0">
+ <label>One-time costs (₹) <span style="color:#999">(processing, legal, etc.)</span></label><input id="toC" type="text" inputmode="numeric" class="money" value="0">
 </div>
 <div class="res" id="toOut"></div>
 <div class="card">
@@ -182,7 +184,7 @@ summary span.r{background:#FFF4E5;color:#a85b00;border-radius:99px;padding:2px 1
 (function(){
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const INR=n=>'₹'+Math.round(n).toLocaleString('en-IN');
-const NUM=(id,d=0)=>{const v=parseFloat($(id).value);return isFinite(v)?v:d};
+const NUM=(id,d=0)=>{const v=parseFloat(String($(id).value).replace(/,/g,''));return isFinite(v)?v:d};
 function emi(P,annual,n){const r=annual/1200;if(n<=0)return 0;if(r===0)return P/n;const f=Math.pow(1+r,n);return P*r*f/(f-1)}
 function nper(P,annual,e){const r=annual/1200;if(r===0)return P/e;if(e<=P*r)return Infinity;return -Math.log(1-P*r/e)/Math.log(1+r)}
 function ym(n){n=Math.round(n);const y=Math.floor(n/12),m=n%12;return ((y?y+' yr ':'')+(m?m+' mo':(y?'':'0 mo'))).trim()}
@@ -268,7 +270,7 @@ $('#emiType').addEventListener('change',()=>{
 });
 $$('#emiMode button').forEach(b=>b.addEventListener('click',()=>{emiMode=b.dataset.m;$$('#emiMode button').forEach(x=>x.classList.toggle('on',x===b));
   $('#emiAmtL').textContent=emiMode==='emi'?'Loan amount (₹)':'EMI the customer can afford (₹/month)';
-  $('#emiP').value=emiMode==='emi'?2500000:25000;emiCalc()}));
+  setMoney('#emiP',emiMode==='emi'?2500000:25000);emiCalc()}));
 function emiCalc(){
   const R=NUM('#emiR'),n=NUM('#emiY')*12+NUM('#emiM'),X=NUM('#emiP');
   if(X<=0||n<=0){$('#emiOut').innerHTML='<div class="l">Enter amount and tenure</div>';return}
@@ -317,18 +319,18 @@ const POL=[
 
 ];
 function polTool(k){
-  if(k==='gst')return `<div class="tool"><b>GST limit calculator</b><label>12 months GST sales (₹)</label><input id="gstS" type="number" inputmode="decimal" placeholder="e.g. 8000000"><div id="gstO" class="note" style="font-size:14px;color:var(--tx)"></div></div>`;
+  if(k==='gst')return `<div class="tool"><b>GST limit calculator</b><label>12 months GST sales (₹)</label><input id="gstS" type="text" inputmode="numeric" class="money" placeholder="e.g. 80,00,000"><div id="gstO" class="note" style="font-size:14px;color:var(--tx)"></div></div>`;
   if(k==='pl')return `<div class="tool"><b>Quick eligibility check</b>
-  <div class="row"><div><label>Age</label><input id="pA" type="number" inputmode="numeric"></div><div><label>Net monthly income ₹</label><input id="pI" type="number" inputmode="decimal"></div></div>
+  <div class="row"><div><label>Age</label><input id="pA" type="number" inputmode="numeric"></div><div><label>Net monthly income ₹</label><input id="pI" type="text" inputmode="numeric" class="money"></div></div>
   <div class="row"><div><label>Total exp (yrs)</label><input id="pT" type="number" inputmode="decimal"></div><div><label>Current employer (yrs)</label><input id="pC" type="number" inputmode="decimal"></div></div>
-  <div class="row"><div><label>CIBIL</label><input id="pS" type="number" inputmode="numeric"></div><div><label>Loan wanted ₹</label><input id="pL" type="number" inputmode="decimal"></div></div>
+  <div class="row"><div><label>CIBIL</label><input id="pS" type="number" inputmode="numeric"></div><div><label>Loan wanted ₹</label><input id="pL" type="text" inputmode="numeric" class="money"></div></div>
   <label>Employer category</label><select id="pK"><option value="A">A</option><option value="B">B / C</option></select><div id="pO" style="margin-top:8px"></div></div>`;
   return '';
 }
 function drawPol(){
   $('#polList').innerHTML=POL.map((p,i)=>`<details><summary><span>${p.t}</span><span class="r">${p.r}</span></summary><div class="body"><h4>Policy points</h4><ul>${p.pts.map(x=>`<li>${x}</li>`).join('')}</ul>${p.docs?`<h4>Login documents</h4><ul>${p.docs.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}${p.tool?polTool(p.tool):''}</div></details>`).join('');
   const g=$('#gstS');if(g)g.addEventListener('input',()=>{
-    const s=parseFloat(g.value);if(!(s>0)){$('#gstO').textContent='';return}
+    const s=parseFloat(g.value.replace(/,/g,''));if(!(s>0)){$('#gstO').textContent='';return}
     const l=s*0.2;let m=`20% of sales = <b>${INR(l)}</b>`;
     if(l<1000000)m+='<br><span class="no">Below the ₹10 L minimum limit, so not eligible.</span>';
     else if(l>10000000)m+='<br>Single-borrower maximum is ₹100 L, so the limit is capped at <b>₹1,00,00,000</b>.';
@@ -421,9 +423,27 @@ const PROD=[
 ];
 $('#prodList').innerHTML=PROD.map(p=>`<details><summary><span>${p[0]}</span></summary><div class="body"><ul>${p[1].map(x=>`<li>${x}</li>`).join('')}</ul></div></details>`).join('');
 
+/* ---------- money fields: Indian commas as you type ---------- */
+function words(n){if(!(n>0))return '';const cr=Math.floor(n/1e7),lk=Math.floor(n%1e7/1e5),th=Math.floor(n%1e5/1e3),p=[];
+  if(cr)p.push(cr+' Cr');if(lk)p.push(lk+' Lakh');if(th)p.push(th+' Thousand');if(!p.length)p.push(String(n));return '₹ '+p.join(' ')}
+function moneyNote(el){let w=el.nextElementSibling;if(!w||!w.classList.contains('words')){w=document.createElement('div');w.className='note words';el.parentNode.insertBefore(w,el.nextSibling)}
+  w.textContent=words(parseFloat(el.value.replace(/,/g,'')))}
+function fmtMoney(el){const pos=el.selectionStart==null?el.value.length:el.selectionStart;
+  const before=el.value.slice(0,pos).replace(/\D/g,'').length,digits=el.value.replace(/\D/g,'').slice(0,12);
+  el.value=digits?Number(digits).toLocaleString('en-IN'):'';
+  if(document.activeElement===el){let c=0,i=0;while(i<el.value.length&&c<before){if(/\d/.test(el.value[i]))c++;i++}try{el.setSelectionRange(i,i)}catch(e){}}
+  moneyNote(el)}
+function setMoney(sel,n){const el=$(sel);el.value=String(Math.round(n));fmtMoney(el)}
+document.addEventListener('input',e=>{if(e.target.classList&&e.target.classList.contains('money'))fmtMoney(e.target)});
+
+/* ---------- app-only: update check (the Android wrapper provides window.Android) ---------- */
+if(window.Android){const u=$('#upd');u.style.display='inline';$('#ver').textContent='v'+Android.version();
+  u.addEventListener('click',e=>{e.preventDefault();Android.checkUpdate()})}
+
 /* ---------- init ---------- */
 drawRates();fillEmiTypes(false);drawPol();drawCh();drawKyc();
 $('#emiLimit').textContent=LIMITS.home;
+$$('.money').forEach(fmtMoney);
 fd();emiCalc();takeover();show();
 })();
 </script>
