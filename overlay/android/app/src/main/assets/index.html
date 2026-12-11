@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SPCB Quick Guide</title>
+<meta name="claude:search" content="A mobile reference app for a co-operative bank clerk. A home screen of tiles opens separate sections: FD maturity calculator, loan EMI calculator, home loan take-over savings calculator, loan policies, interest rate list, savings and current account charges, KYC document checklists by constitution type, and product details. Orange and navy colours. Also called a banker's cheat sheet.">
+<style>
+:root{--or:#F28C28;--navy:#1B2A6B;--bg:#F4F6FB;--card:#fff;--tx:#1d2433;--mu:#6b7488;--ok:#1a8f4c;--bad:#c4372c;--bd:#e1e5ef}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--tx);font-size:15px;line-height:1.4;padding-bottom:env(safe-area-inset-bottom)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;gap:10px}
+header h1{font-size:17px;margin:0;font-weight:700;flex:1}
+#back{background:rgba(255,255,255,.15);border:0;color:#fff;font-size:20px;border-radius:10px;width:38px;height:36px;display:none}
+.bar{height:4px;background:var(--or)}
+main{padding:12px 12px 40px;max-width:560px;margin:0 auto}
+.view{display:none}.view.on{display:block}
+</style>
+<header><button id="back" aria-label="Back">←</button><h1 id="title">SPCB Quick Guide</h1></header>
+<div class="bar"></div>
+<main>
+
+<section class="view on" id="v-home">
+<style>
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px 10px;text-align:center;font-weight:600;color:var(--navy);box-shadow:0 1px 3px rgba(20,30,70,.06);cursor:pointer}
+.tile .ic{font-size:30px;display:block;margin-bottom:6px}
+.tile small{display:block;color:var(--mu);font-weight:400;font-size:12px;margin-top:2px}
+.hint{color:var(--mu);font-size:13px;margin:14px 2px 4px}
+</style>
+<div class="grid">
+ <div class="tile" data-go="fd"><span class="ic">💰</span>FD Calculator<small>Quarterly compounding</small></div>
+ <div class="tile" data-go="emi"><span class="ic">🧮</span>Loan EMI<small>All loan types</small></div>
+ <div class="tile" data-go="takeover"><span class="ic">🔁</span>Home Loan Take-over<small>How much they save</small></div>
+ <div class="tile" data-go="policies"><span class="ic">📋</span>Loan Policies<small>Eligibility &amp; docs</small></div>
+ <div class="tile" data-go="rates"><span class="ic">📈</span>Interest Rates<small>Editable list</small></div>
+ <div class="tile" data-go="charges"><span class="ic">🏦</span>Account Charges<small>Savings &amp; Current</small></div>
+ <div class="tile" data-go="kyc"><span class="ic">📄</span>KYC Documents<small>By constitution type</small></div>
+ <div class="tile" data-go="products"><span class="ic">⭐</span>Products &amp; Contacts<small>POS, soundbox, salary a/c</small></div>
+</div>
+<p class="hint">All figures are indicative. Final terms follow the bank's current policy. You can edit rates in the "Interest Rates" section.</p>
+</section>
+
+<section class="view" id="v-fd">
+<style>
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 8px;font-size:15px;color:var(--navy)}
+label{display:block;font-size:12px;color:var(--mu);margin:10px 0 4px}
+input,select{width:100%;font-size:17px;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:#fff;color:var(--tx);font-family:inherit}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{border:1px solid var(--or);color:var(--or);background:#fff;border-radius:99px;padding:5px 12px;font-size:14px}
+.chip.on{background:var(--or);color:#fff}
+.res{background:var(--navy);color:#fff;border-radius:14px;padding:14px;margin-bottom:12px}
+.res .big{font-size:28px;font-weight:700;color:#FFC77A}
+.res .l{font-size:12px;opacity:.75}
+.kv{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.12);gap:10px}
+.kv:last-child{border:0}.kv b{text-align:right}
+.note{font-size:12.5px;color:var(--mu);margin:6px 2px}
+.tip{background:#FFF4E5;border-left:4px solid var(--or);border-radius:8px;padding:10px 12px;font-size:13.5px;margin-bottom:12px}
+.tip b{color:#a85b00}
+.seg{display:flex;border:1px solid var(--navy);border-radius:10px;overflow:hidden;margin-bottom:6px}
+.seg button{flex:1;border:0;background:#fff;color:var(--navy);padding:9px 4px;font-size:14px;font-weight:600}
+.seg button.on{background:var(--navy);color:#fff}
+.bar2{height:14px;border-radius:7px;background:#FFC77A;overflow:hidden;margin:8px 0 4px}
+.bar2 i{display:block;height:100%;background:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mini{background:rgba(255,255,255,.08);border-radius:10px;padding:10px}
+.mini .t{font-size:12px;opacity:.8}.mini .v{font-size:19px;font-weight:700}
+</style>
+<div class="card">
+ <div class="seg" id="fdMode"><button class="on" data-m="cum">Cumulative</button><button data-m="pay">Quarterly payout</button></div>
+ <label>Deposit amount (₹)</label><input id="fdP" type="number" inputmode="decimal" value="100000">
+ <label>Interest rate (% p.a.)</label><input id="fdR" type="number" inputmode="decimal" step="0.05" value="7.00">
+ <div class="chips" id="fdChips"></div>
+ <label>Tenure</label>
+ <div class="row"><input id="fdY" type="number" inputmode="numeric" placeholder="Years" value="1"><input id="fdM" type="number" inputmode="numeric" placeholder="Months" value="0"><input id="fdD" type="number" inputmode="numeric" placeholder="Days" value="0"></div>
+ <div class="note">Chips = rates from the Bardoli poster. The poster's column headings are cut off, so type whichever rate applies to the customer.</div>
+</div>
+<div class="res" id="fdOut"></div>
+<div class="tip"><b>How to explain it:</b> "Interest is added to the principal every 3 months, so you earn interest on interest." With cumulative, everything is paid at maturity; with quarterly payout, interest is credited to the account every 3 months.</div>
+</section>
+
+<section class="view" id="v-emi">
+<div class="card">
+ <div class="seg" id="emiMode"><button class="on" data-m="emi">Find EMI</button><button data-m="amt">Find loan amount</button></div>
+ <label>Loan type</label><select id="emiType"></select>
+ <div id="emiLimit" class="note"></div>
+ <label id="emiAmtL">Loan amount (₹)</label><input id="emiP" type="number" inputmode="decimal" value="2500000">
+ <label>Interest rate (% p.a.)</label><input id="emiR" type="number" inputmode="decimal" step="0.05" value="7.40">
+ <label>Tenure</label>
+ <div class="row"><input id="emiY" type="number" inputmode="numeric" placeholder="Years" value="20"><input id="emiM" type="number" inputmode="numeric" placeholder="Months" value="0"></div>
+</div>
+<div class="res" id="emiOut"></div>
+<div class="tip"><b>Remember:</b> EMI is on a reducing balance. Early EMIs are mostly interest, and the principal share grows over time. Prepaying early saves a lot of interest.</div>
+</section>
+
+<section class="view" id="v-takeover">
+<div class="tip"><b>What take-over means:</b> the customer's loan runs at another bank and we bring it to ours at a lower rate. First ask for the outstanding amount and the current rate.</div>
+<div class="card">
+ <h3>Customer's current loan</h3>
+ <label>Outstanding principal (₹)</label><input id="toP" type="number" inputmode="decimal" value="3000000">
+ <label>Current rate (% p.a.)</label><input id="toR1" type="number" inputmode="decimal" step="0.05" value="9.00">
+ <label>Remaining tenure</label>
+ <div class="row"><input id="toY" type="number" inputmode="numeric" placeholder="Years" value="20"><input id="toM" type="number" inputmode="numeric" placeholder="Months" value="0"></div>
+ <label>Current EMI (₹) <span style="color:#999">(optional, calculated if left blank)</span></label><input id="toE" type="number" inputmode="decimal" placeholder="Optional">
+</div>
+<div class="card">
+ <h3>Our offer</h3>
+ <label>Our rate (% p.a.)</label><input id="toR2" type="number" inputmode="decimal" step="0.05" value="7.50">
+ <label>One-time costs (₹) <span style="color:#999">(processing, legal, etc.)</span></label><input id="toC" type="number" inputmode="decimal" value="0">
+</div>
+<div class="res" id="toOut"></div>
+<div class="card">
+ <h3>Common documents for take-over (checklist)</h3>
+ <div class="note" style="margin-top:0">This is a general list. Confirm against your bank's exact policy.</div>
+ <ul style="margin:6px 0 0;padding-left:18px;font-size:14px">
+  <li>Sanction letter + loan account statement (full repayment history)</li>
+  <li>Outstanding / foreclosure letter from the current bank</li>
+  <li>Property documents (originals are usually held by the current bank)</li>
+  <li>KYC, income proof (salary slip / ITR), bank statement</li>
+  <li>Applicant's CIBIL check</li>
+ </ul>
+ <div class="note">No foreclosure charge applies to individual borrowers on floating-rate home loans (RBI guideline). Have the customer confirm with the current bank.</div>
+</div>
+</section>
+
+<section class="view" id="v-policies">
+<style>
+details{background:var(--card);border:1px solid var(--bd);border-radius:12px;margin-bottom:8px;overflow:hidden}
+summary{padding:13px 14px;font-weight:600;color:var(--navy);list-style:none;display:flex;justify-content:space-between;gap:8px;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+summary span.r{background:#FFF4E5;color:#a85b00;border-radius:99px;padding:2px 10px;font-size:13px;white-space:nowrap;align-self:flex-start}
+.body{padding:0 14px 14px;font-size:14px}
+.body h4{margin:12px 0 4px;font-size:13px;color:var(--mu);text-transform:uppercase;letter-spacing:.4px}
+.body ul{margin:0;padding-left:18px}
+.body li{margin:2px 0}
+.ok{color:var(--ok);font-weight:600}.no{color:var(--bad);font-weight:600}
+.tool{background:var(--bg);border-radius:10px;padding:10px;margin-top:10px}
+</style>
+<div id="polList"></div>
+</section>
+
+<section class="view" id="v-rates">
+<div class="tip"><b>Rates are editable.</b> Tap a number to change it. The EMI calculator uses these rates. Changes are saved only on this device.</div>
+<div id="rateList"></div>
+<button class="chip" id="rateReset" style="margin:8px 0 14px">Reset to defaults</button>
+<div class="note">Source: bank policy sheets. For ranged rates (e.g. Home Loan 7.40–8.25%), the low end is set.</div>
+</section>
+
+<section class="view" id="v-charges">
+<style>
+.fee{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.fee .n{font-weight:600;color:var(--navy);font-size:14px;margin-bottom:3px}
+.fee .a{font-size:14px}
+.fee .t3{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:13.5px}
+.fee .t3 em{font-style:normal;color:var(--mu)}
+</style>
+<div class="seg" id="chMode"><button class="on" data-m="sav">Savings</button><button data-m="cur">Current</button></div>
+<div class="note" style="margin-top:0">Regular / Premium / Super Premium. Where all three are the same, a single line is shown.</div>
+<div id="chList"></div>
+</section>
+
+<section class="view" id="v-kyc">
+<input id="kycQ" placeholder="Search (trust, LLP, partnership...)" style="margin-bottom:10px">
+<div class="note" style="margin-top:0">Source: Training 01-05-2026 sheet. Any TWO mandatory documents are needed. ✍️ = handwritten note, please verify once.</div>
+<div id="kycList"></div>
+</section>
+
+<section class="view" id="v-products">
+<div id="prodList"></div>
+</section>
+
+</main>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const INR=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const NUM=(id,d=0)=>{const v=parseFloat($(id).value);return isFinite(v)?v:d};
+function emi(P,annual,n){const r=annual/1200;if(n<=0)return 0;if(r===0)return P/n;const f=Math.pow(1+r,n);return P*r*f/(f-1)}
+function nper(P,annual,e){const r=annual/1200;if(r===0)return P/e;if(e<=P*r)return Infinity;return -Math.log(1-P*r/e)/Math.log(1+r)}
+function ym(n){n=Math.round(n);const y=Math.floor(n/12),m=n%12;return ((y?y+' yr ':'')+(m?m+' mo':(y?'':'0 mo'))).trim()}
+const kv=(l,v)=>`<div class="kv"><span>${l}</span><b>${v}</b></div>`;
+
+/* ---------- navigation ---------- */
+const TITLES={home:'SPCB Quick Guide',fd:'FD Calculator',emi:'Loan EMI',takeover:'Home Loan Take-over',policies:'Loan Policies',rates:'Interest Rates',charges:'Account Charges',kyc:'KYC Documents',products:'Products & Contacts'};
+function show(){
+  let h=(location.hash||'').replace('#','');if(!TITLES[h])h='home';
+  $$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+h));
+  $('#title').textContent=TITLES[h];$('#back').style.display=h==='home'?'none':'block';
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',show);
+let fromHome=false;
+$$('[data-go]').forEach(t=>t.addEventListener('click',()=>{fromHome=true;location.hash=t.dataset.go}));
+$('#back').addEventListener('click',()=>{if(fromHome){fromHome=false;history.back()}else{location.hash='';show()}});
+
+/* ---------- rates ---------- */
+const RATES0=[
+ ['home','Home Loan',7.40,'7.40% – 8.25%',20],
+ ['ev','EV & Hybrid Car Loan',7.50,'',7],
+ ['car','Car Loan',8.00,'',7],
+ ['edu','Education Loan',8.50,'up to ₹1 Cr, zero processing fee',5],
+ ['two','2-Wheeler Loan',8.50,'',3],
+ ['pl','Personal Loan (corporate salaried)',10.00,'₹50k – ₹10 L, 5 yrs TL',5],
+ ['sel','Vasudhara Small Enterprise (OD)',9.25,'Base 5.75% + 3.50% spread. Poster says 9.60% onwards, please confirm',5],
+ ['vs','Vasudhara Vyapar Setu (TL)',10.00,'Base + 4.25% spread, 36 months, existing borrowers',3],
+ ['sv1','Small Value Loan up to ₹1 Cr',8.40,'',10],
+ ['sv2','Small Value Loan ₹1 Cr – ₹2 Cr',8.45,'',10],
+ ['sv3','Small Value Loan ₹2 Cr – ₹3 Cr',8.50,'',10],
+ ['mach','Machinery Loan',8.90,'8.90% – 11.15%',7],
+ ['cc','Cash Credit',9.10,'9.10% – 11.35%',1],
+ ['sole','Solar Term Loan – existing client',9.00,'+ 20% FD',7],
+ ['soln','Solar Term Loan – new client',9.25,'+ 35% FD',7],
+ ['wm','Weaker Section – Machinery',8.15,'Women, minorities, SC/ST entrepreneurs',7],
+ ['wcc','Weaker Section – Cash Credit',8.25,'',1],
+ ['ww','Weaker Section – Mortgage / Working Capital',8.35,'',5]
+];
+let RATES=RATES0.map(r=>({id:r[0],n:r[1],r:r[2],note:r[3],ten:r[4]}));
+try{const s=JSON.parse(localStorage.getItem('spcb_rates')||'null');if(s)RATES.forEach(x=>{if(s[x.id]!=null)x.r=s[x.id]})}catch(e){}
+function saveRates(){try{const o={};RATES.forEach(x=>o[x.id]=x.r);localStorage.setItem('spcb_rates',JSON.stringify(o))}catch(e){}}
+function drawRates(){
+  $('#rateList').innerHTML=RATES.map((x,i)=>`<div class="card" style="padding:10px 12px;margin-bottom:8px"><div class="row" style="align-items:center"><div style="flex:2"><b style="color:var(--navy)">${x.n}</b>${x.note?`<div class="note" style="margin:2px 0 0">${x.note}</div>`:''}</div><div style="flex:1"><input data-i="${i}" type="number" inputmode="decimal" step="0.05" value="${x.r.toFixed(2)}" style="font-size:16px;padding:8px;text-align:right"></div></div></div>`).join('');
+  $$('#rateList input').forEach(inp=>inp.addEventListener('input',()=>{const v=parseFloat(inp.value);if(isFinite(v)){RATES[+inp.dataset.i].r=v;saveRates();fillEmiTypes(true)}}));
+}
+$('#rateReset').addEventListener('click',()=>{RATES.forEach((x,i)=>x.r=RATES0[i][2]);saveRates();drawRates();fillEmiTypes(true)});
+
+/* ---------- FD ---------- */
+const FD_CHIPS=[7.00,7.25,7.50,7.60,8.00,8.65];let fdMode='cum';
+$('#fdChips').innerHTML=FD_CHIPS.map(r=>`<button class="chip" data-r="${r}">${r.toFixed(2)}%</button>`).join('');
+$$('#fdChips .chip').forEach(c=>c.addEventListener('click',()=>{$('#fdR').value=c.dataset.r;fd()}));
+$$('#fdMode button').forEach(b=>b.addEventListener('click',()=>{fdMode=b.dataset.m;$$('#fdMode button').forEach(x=>x.classList.toggle('on',x===b));fd()}));
+function fd(){
+  const P=NUM('#fdP'),R=NUM('#fdR'),days=NUM('#fdY')*365+NUM('#fdM')*30.4167+NUM('#fdD'),t=days/365;
+  $$('#fdChips .chip').forEach(c=>c.classList.toggle('on',parseFloat(c.dataset.r)===R));
+  if(P<=0||R<0||t<=0){$('#fdOut').innerHTML='<div class="l">Enter amount, rate and tenure</div>';return}
+  const q=R/400, eff=(Math.pow(1+q,4)-1)*100;
+  if(fdMode==='cum'){
+    const A=P*Math.pow(1+q,4*t);
+    $('#fdOut').innerHTML=`<div class="l">Maturity amount</div><div class="big">${INR(A)}</div>`+kv('Interest earned',INR(A-P))+kv('Principal',INR(P))+kv('Effective yield (annual)',eff.toFixed(2)+'%')+kv('Compounding','Quarterly')+kv('Tenure',Math.round(days)+' days');
+  }else{
+    const per=P*q, total=P*R/100*t;
+    $('#fdOut').innerHTML=`<div class="l">Interest payout per quarter</div><div class="big">${INR(per)}</div>`+kv('Per month (approx)',INR(per/3))+kv('Total interest over tenure',INR(total))+kv('Principal returned at maturity',INR(P))+kv('Tenure',Math.round(days)+' days');
+  }
+}
+['#fdP','#fdR','#fdY','#fdM','#fdD'].forEach(s=>$(s).addEventListener('input',fd));
+
+/* ---------- EMI ---------- */
+const LOANS=['home','ev','car','edu','two','pl','sel','vs','sv1','mach','cc','sole','soln','wm','wcc','ww'];
+function fillEmiTypes(keep){
+  const sel=$('#emiType'),cur=sel.value;
+  sel.innerHTML=LOANS.map(id=>{const x=RATES.find(r=>r.id===id);return `<option value="${id}">${x.n} – ${x.r.toFixed(2)}%</option>`}).join('')+'<option value="custom">Custom</option>';
+  if(keep&&cur){sel.value=cur}
+  if(keep&&cur&&cur!=='custom'){$('#emiR').value=RATES.find(r=>r.id===cur).r.toFixed(2);emiCalc()}
+}
+const LIMITS={pl:'Personal loan: ₹50,000 – ₹10 L (B/C category employer max ₹5 L), tenure 5 yrs.',vs:'Vyapar Setu: tenure 36 months, existing borrowers only.',sel:'Small Enterprise: OD limit ₹10 L – ₹1 Cr.',edu:'Education loan: up to ₹1 Cr.',home:'Home loan: 7.40% – 8.25% (slab).'};
+let emiMode='emi';
+$('#emiType').addEventListener('change',()=>{
+  const id=$('#emiType').value;
+  if(id!=='custom'){const x=RATES.find(r=>r.id===id);$('#emiR').value=x.r.toFixed(2);$('#emiY').value=Math.floor(x.ten);$('#emiM').value=Math.round((x.ten%1)*12)}
+  $('#emiLimit').textContent=LIMITS[id]||'';emiCalc();
+});
+$$('#emiMode button').forEach(b=>b.addEventListener('click',()=>{emiMode=b.dataset.m;$$('#emiMode button').forEach(x=>x.classList.toggle('on',x===b));
+  $('#emiAmtL').textContent=emiMode==='emi'?'Loan amount (₹)':'EMI the customer can afford (₹/month)';
+  $('#emiP').value=emiMode==='emi'?2500000:25000;emiCalc()}));
+function emiCalc(){
+  const R=NUM('#emiR'),n=NUM('#emiY')*12+NUM('#emiM'),X=NUM('#emiP');
+  if(X<=0||n<=0){$('#emiOut').innerHTML='<div class="l">Enter amount and tenure</div>';return}
+  if(emiMode==='emi'){
+    const e=emi(X,R,n),tot=e*n,int=tot-X,pp=Math.max(0,Math.min(100,X/tot*100));
+    $('#emiOut').innerHTML=`<div class="l">Monthly EMI</div><div class="big">${INR(e)}</div>`+kv('Loan amount',INR(X))+kv('Total interest',INR(int))+kv('Total payment',INR(tot))+kv('Tenure',n+' months ('+ym(n)+')')+`<div class="bar2"><i style="width:${pp}%"></i></div><div class="l">White = principal ${pp.toFixed(0)}% &nbsp; Orange = interest ${(100-pp).toFixed(0)}%</div>`;
+  }else{
+    const r=R/1200,P=r===0?X*n:X*(Math.pow(1+r,n)-1)/(r*Math.pow(1+r,n));
+    $('#emiOut').innerHTML=`<div class="l">Eligible loan amount (based on EMI)</div><div class="big">${INR(P)}</div>`+kv('EMI',INR(X))+kv('Total payment',INR(X*n))+kv('Total interest',INR(X*n-P))+kv('Tenure',n+' months ('+ym(n)+')')+'<div class="l" style="margin-top:6px">Based on EMI only. Check income, CIBIL and policy limits separately.</div>';
+  }
+}
+['#emiP','#emiR','#emiY','#emiM'].forEach(s=>$(s).addEventListener('input',emiCalc));
+
+/* ---------- take-over ---------- */
+function takeover(){
+  const P=NUM('#toP'),r1=NUM('#toR1'),r2=NUM('#toR2'),n=NUM('#toY')*12+NUM('#toM'),cost=NUM('#toC');
+  if(P<=0||n<=0){$('#toOut').innerHTML='<div class="l">Enter outstanding amount and tenure</div>';return}
+  const e1=NUM('#toE')>0?NUM('#toE'):emi(P,r1,n), int1=e1*n-P;
+  const e2=emi(P,r2,n), int2=e2*n-P, mSave=e1-e2, tSave=int1-int2;
+  const n3=nper(P,r2,e1), int3=e1*n3-P, mS=n-n3, tSave3=int1-int3;
+  let h=`<div class="l">Option A: same tenure, lower EMI</div><div class="big">${mSave>0?INR(mSave)+' / month saved':'No saving'}</div>`;
+  h+=kv('Current EMI',INR(e1))+kv('New EMI @ '+r2.toFixed(2)+'%',INR(e2))+kv('Total interest saved',INR(tSave));
+  if(cost>0){h+=kv('Net saving after costs',INR(tSave-cost));if(mSave>0)h+=kv('Costs recovered in',Math.ceil(cost/mSave)+' months')}
+  h+=`<div style="height:12px"></div><div class="l">Option B: same EMI, loan closes earlier</div>`;
+  if(isFinite(n3)&&mS>0){h+=`<div class="big">${ym(mS)} earlier</div>`+kv('EMI (same)',INR(e1))+kv('New tenure',ym(n3)+' (now '+ym(n)+')')+kv('Total interest saved',INR(tSave3));}
+  else{h+='<div class="l" style="margin-top:4px">The tenure will not shorten at this rate (the rate is higher or the EMI is lower).</div>'}
+  h+=`<div style="height:10px"></div><div class="two"><div class="mini"><div class="t">Total interest now</div><div class="v">${INR(int1)}</div></div><div class="mini"><div class="t">With us</div><div class="v">${INR(int2)}</div></div></div>`;
+  if(r2>=r1)h+='<div class="l" style="margin-top:8px">⚠️ Our rate is not lower than the customer\'s current rate, so a take-over gives no benefit.</div>';
+  $('#toOut').innerHTML=h;
+}
+['#toP','#toR1','#toR2','#toY','#toM','#toE','#toC'].forEach(s=>$(s).addEventListener('input',takeover));
+
+/* ---------- policies ---------- */
+const POL=[
+ {t:'Home Loan',r:'7.40% – 8.25%',pts:['ROI range 7.40% – 8.25% (depends on slab)','For a take-over, see the "Home Loan Take-over" section']},
+ {t:'Education Loan',r:'8.50% onwards',pts:['Up to ₹1 Cr','Zero processing fee','Repayment starts after studies are completed','Tax benefit under section 80E','Covers all educational expenses','Maximum repayment period 5 years (as printed on the poster)']},
+ {t:'Car Loan / EV & Hybrid',r:'8.00% / 7.50%',pts:['Car loan 8.00%','EV & Hybrid 7.50%']},
+ {t:'2-Wheeler Loan',r:'8.50%',pts:['ROI 8.50%']},
+ {t:'Personal Loan (Salaried)',r:'10.00%',pts:['Corporate salaried employees only','Minimum age 21','Minimum net monthly income ₹25,000','Total experience 2 yrs and 1 yr with current employer. A-category employers: 1 yr total + 6 months current, if all other checks are strong','Loan amount ₹50,000 – ₹10 L. B/C category employer: max ₹5 L','Term loan, tenure 5 years','CIBIL: preferred 750, minimum 650','Unsecured. 1 guarantor from the same corporate at the same or higher designation'],docs:['KYC','Last 3 months salary slips','6 months bank statement','Employer letter','HR confirmation'],tool:'pl'},
+ {t:'Vasudhara Small Enterprise Loan',r:'9.25% (OD)',pts:['Traders, service providers, manufacturers','NEW to bank borrowers only. Minimum business vintage 3 years','Only 12 months GST and banking required','OD facility, so no stock statements required','Min ₹10 L, max ₹100 L single-borrower exposure. Group exposure max ₹200 L','CMR 1 to 4. CIBIL 700+ for individuals','Eligible limit = 20% of 12 months GST sales. Overall exposure must not exceed 30%','Age 21 – 70','No NIL sales/credit in any month of the last 12 months of GST','ROI 9.25% (Base 5.75% + Spread 3.50%)','Security: SORP / SOCP / SOIP @130% cover','Collateral: hypothecation of stock and book debts'],docs:['Application form','KYC of borrower (incl. MSME and GST) and KYC of guarantors','Last 2 years ITR copies (acknowledgement + computation)','Last 12 months bank statement and GSTR-3B','Security documents to initiate valuation and TSR'],tool:'gst'},
+ {t:'Vasudhara Vyapar Setu',r:'10.00% (TL)',pts:['Existing borrowers only','Only FY 2026 sales and EBITDA to be documented (audit report or CA-certified provisional)','Term loan, tenure 36 months','CMR 1 to 4. CIBIL 700+ for individuals','Eligible limit: the amount at which proposed DSCR stays under 1.17, subject to existing WC limit being within 20% of FY 2026 sales','ROI 10.00% (Base + 4.25% spread)','No mortgage up to ₹10 L. Only negative lien on existing collaterals in borrower\'s exposure','No hypothecation to be created','Processing fee waived','Scheme valid up to 31 March 2027'],docs:['Request letter from the customer','FY 2026 audited / CA-certified financials']},
+ {t:'Small Value Loan',r:'8.40% – 8.50%',pts:['Credit exposure up to ₹1 Cr: 8.40%','Above ₹1 Cr to ₹2 Cr: 8.45%','Above ₹2 Cr to ₹3 Cr: 8.50%','Poster: "Special scheme for small loans" from 8.40%, up to ₹3 Cr']},
+ {t:'Weaker Section Schemes',r:'8.15% – 8.35%',pts:['Machinery loan 8.15%','Cash credit 8.25%','Mortgage / Working capital 8.35%','Eligible: women, minority communities (Jain, Muslim, Sikh, Buddhist, Christian), SC/ST entrepreneur traders','Limited-period scheme (as per poster)']},
+ {t:'Solar Term Loan',r:'9.00% / 9.25%',pts:['Existing clients: 9.00% + 20% FD','New clients: 9.25% + 35% FD']},
+ {t:'Machinery Loan / Cash Credit',r:'8.90% / 9.10% onwards',pts:['Machinery loan: 8.90% – 11.15%','Cash credit: 9.10% – 11.35%']}
+
+];
+function polTool(k){
+  if(k==='gst')return `<div class="tool"><b>GST limit calculator</b><label>12 months GST sales (₹)</label><input id="gstS" type="number" inputmode="decimal" placeholder="e.g. 8000000"><div id="gstO" class="note" style="font-size:14px;color:var(--tx)"></div></div>`;
+  if(k==='pl')return `<div class="tool"><b>Quick eligibility check</b>
+  <div class="row"><div><label>Age</label><input id="pA" type="number" inputmode="numeric"></div><div><label>Net monthly income ₹</label><input id="pI" type="number" inputmode="decimal"></div></div>
+  <div class="row"><div><label>Total exp (yrs)</label><input id="pT" type="number" inputmode="decimal"></div><div><label>Current employer (yrs)</label><input id="pC" type="number" inputmode="decimal"></div></div>
+  <div class="row"><div><label>CIBIL</label><input id="pS" type="number" inputmode="numeric"></div><div><label>Loan wanted ₹</label><input id="pL" type="number" inputmode="decimal"></div></div>
+  <label>Employer category</label><select id="pK"><option value="A">A</option><option value="B">B / C</option></select><div id="pO" style="margin-top:8px"></div></div>`;
+  return '';
+}
+function drawPol(){
+  $('#polList').innerHTML=POL.map((p,i)=>`<details><summary><span>${p.t}</span><span class="r">${p.r}</span></summary><div class="body"><h4>Policy points</h4><ul>${p.pts.map(x=>`<li>${x}</li>`).join('')}</ul>${p.docs?`<h4>Login documents</h4><ul>${p.docs.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}${p.tool?polTool(p.tool):''}</div></details>`).join('');
+  const g=$('#gstS');if(g)g.addEventListener('input',()=>{
+    const s=parseFloat(g.value);if(!(s>0)){$('#gstO').textContent='';return}
+    const l=s*0.2;let m=`20% of sales = <b>${INR(l)}</b>`;
+    if(l<1000000)m+='<br><span class="no">Below the ₹10 L minimum limit, so not eligible.</span>';
+    else if(l>10000000)m+='<br>Single-borrower maximum is ₹100 L, so the limit is capped at <b>₹1,00,00,000</b>.';
+    else m+='<br><span class="ok">Within range (₹10 L – ₹100 L).</span>';
+    m+='<br>Overall exposure must not exceed 30%.';$('#gstO').innerHTML=m});
+  const ids=['#pA','#pI','#pT','#pC','#pS','#pL','#pK'];
+  if($('#pA'))ids.forEach(s=>$(s).addEventListener('input',()=>{
+    const a=NUM('#pA'),i=NUM('#pI'),t=NUM('#pT'),c=NUM('#pC'),sc=NUM('#pS'),L=NUM('#pL'),k=$('#pK').value;
+    const A=k==='A'&&t>=1&&c>=0.5;
+    const rows=[[a>=21,'Age 21+'],[i>=25000,'Net income ≥ ₹25,000'],[(t>=2&&c>=1)||A,'Experience: 2 yrs total + 1 yr current'+(A?' (A-category relaxation applies)':'')],[sc>=650,'CIBIL ≥ 650 '+(sc>=750?'(preferred 750 ✓)':'(preferred 750)')],[L>=50000&&L<=(k==='A'?1000000:500000),'Loan ₹50,000 – '+(k==='A'?'₹10 L':'₹5 L (B/C employer)')]];
+    $('#pO').innerHTML=rows.map(r=>`<div class="${r[0]?'ok':'no'}">${r[0]?'✔':'✘'} ${r[1]}</div>`).join('')+'<div class="note">Guarantor and documents are separate. Final decision rests with the bank.</div>'}));
+}
+
+/* ---------- charges ---------- */
+const SAV=[
+['Average Monthly Balance (AMB)','₹2,000','₹50,000','₹5,00,000'],
+['AMB shortfall charge','₹100','₹100','₹250'],
+['Cheque book','30 leaves free, then ₹3 per leaf','60 leaves free, then ₹3 per leaf','Unlimited free'],
+['RTGS (free via digital channel)','₹2–5 L: ₹24<br>Above ₹5 L: ₹49','NIL','NIL'],
+['NEFT (free via digital channel)','Up to ₹10k: ₹2.50<br>₹10k–1 L: ₹5<br>₹1–2 L: ₹15<br>Above ₹2 L: ₹25','NIL','NIL'],
+['eNACH mandate','₹250 per mandate'],
+['eNACH return','₹250 per transaction'],
+['Cash deposit','Below ₹2 L free; above that ₹0.50 per ₹1000 (min ₹50 per txn)','Below ₹5 L free; above that ₹0.50 per ₹1000 (min ₹50 per txn)','NIL'],
+['Pay order','Up to ₹10k: ₹30<br>₹10,001–1 L: ₹50<br>Above ₹1 L: ₹100','NIL','NIL'],
+['Demand draft','Up to ₹10k: ₹40<br>₹10,001–60k: ₹60<br>₹60,001+: ₹1 per ₹1000 (max ₹1,120)','NIL','NIL'],
+['DD / PO cancellation','₹50 per instrument'],
+['SMS charges','₹0.20 per transaction','₹0.20 per transaction','Free'],
+['Demat','₹350'],
+['Stop payment','₹100 per instrument'],
+['Lost cheques (all deposit a/c)','₹100 per instrument (max ₹1,000)'],
+['Inward cheque return','₹350 per instrument'],
+['Outward cheque return','₹100 per instrument'],
+['Signature verification','₹100'],
+['Balance certificate issuance','₹100'],
+['Account close','Within 1 year of opening: ₹250<br>After 1 year: NIL'],
+['ATM charges','₹200 per year'],
+['ATM free transactions','SPCB ATM: NIL charges<br>Non-SPCB: 3 txns in metro + 5 in non-metro'],
+['ATM after free limit','₹21 financial, ₹8.50 non-financial'],
+['ATM card replacement','₹200'],
+['PIN replacement','₹100'],
+['Outstation bills return','₹250'],
+['OBC return','₹100'],
+['Duplicate passbook (1 yr entry)','₹50'],
+['Bank statement','₹15 per page (max ₹500)']
+];
+const CUR=SAV.map(r=>r.slice());
+CUR[0]=['Average Monthly Balance (AMB)','₹5,000','₹1,00,000','₹5,00,000'];
+CUR[2]=['Cheque book','Chargeable','Free 135 leaves, ₹3 per leaf after','Unlimited free'];
+CUR[11]=['SMS charges','₹0.20 per transaction','Free','Free'];
+let chMode='sav';
+function drawCh(){
+  const D=chMode==='sav'?SAV:CUR;
+  $('#chList').innerHTML=D.map(r=>r.length===2?`<div class="fee"><div class="n">${r[0]}</div><div class="a">${r[1]}</div></div>`:`<div class="fee"><div class="n">${r[0]}</div><div class="t3"><em>Regular</em><span>${r[1]}</span><em>Premium</em><span>${r[2]}</span><em>Super</em><span>${r[3]}</span></div></div>`).join('');
+}
+$$('#chMode button').forEach(b=>b.addEventListener('click',()=>{chMode=b.dataset.m;$$('#chMode button').forEach(x=>x.classList.toggle('on',x===b));drawCh()}));
+
+/* ---------- KYC ---------- */
+const SOLE_MAND=['PAN','GST (3 pages)','UDYAM / MSME (3 pages, latest updated)','Trade licence','IEC certificate','Professional tax receipt','Registered leave and licence agreement','Certificate by Dept of Health & Family Welfare GOG / SMC','Certificate by competent authority (CA, CS, IMA, Institute of…)','Shops and establishment licence','CA/CS certificate with UDIN + downloaded copy of full IT return','FSSAI certificate','PCB permission','RERA certificate (for RERA account)','Certificate of money lender','Certificate by Legal Metrology Dept','Certificate by GOG for industrial safety & health'];
+const KYC=[
+ {n:'1. Sole Proprietorship',m:SOLE_MAND,a:['Utility bill','Electricity bill','Municipal tax bill','Index copy','Registered leave and licence agreement','Consent letter, if required','Personal visit report with geo-tagging by branch'],note:['✍️ Ticked by hand: PAN, GST, Udyam, Trade licence, IEC, Registered leave & licence','✍️ FSSAI certificate: "5 pages" written in']},
+ {n:'2. HUF',m:['PAN','HUF deed','GST','UDYAM / MSME','Trade licence','IEC certificate','Professional tax receipt','Registered leave and licence agreement','Certificate by Dept of Health','Certificate by competent authority (CA, CS, IMA…)','Shops and establishment licence','CA/CS certificate with UDIN + IT return','FSSAI certificate','PCB permission','RERA certificate (for RERA account)'],note:['✍️ Handwritten note (blurry): a family member\'s signature and name; if the deed is not available, an ITR / Form 11 option. Please verify']},
+ {n:'3. Partnership',m:['PAN','Partnership deed','GST','UDYAM / MSME','Trade licence','IEC certificate','Professional tax receipt','Registered leave and licence agreement','Certificate by Dept of Health','Certificate by competent authority (CA, CS, IMA…)','Shops and establishment licence','CA/CS certificate with UDIN + IT return','FSSAI certificate','PCB permission','RERA certificate (for RERA account)','ROF'],note:['✍️ PAN: must be the firm\'s PAN card (4th letter F)','✍️ GPCP: Gujarat Pollution Control licence certificate','✍️ Factory fitness certificate','✍️ Partnership at will','✍️ Signatures of all partners on the last page','✍️ Notarised copy with registration number']},
+ {n:'5. LLP',m:['PAN','LLP deed','Registration certificate','Certificate of incorporation / formation','Certified copies of board resolution on letterhead'],o:['Shops and establishment','Trade licence','GST','IEC certificate','MCA certificate','FSSAI certificate','PCB permission','Personal visit report','RERA certificate','Professional tax receipt'],note:['✍️ Board resolution is compulsory and must contain all details']},
+ {n:'6. Private Limited Co',m:['PAN','Certificate of incorporation / formation','Articles of association or E-Form INC-34 (digitally signed)','Memorandum of association or E-Form INC-33 (digitally signed)','Certified copies of board resolution on letterhead'],o:['GST','UDYAM / MSME','Trade licence','IEC certificate','FSSAI certificate'],note:['✍️ AOA / MOA digitally signed (important)','✍️ List of directors','✍️ NBFC: RBI licence needed']},
+ {n:'7. Public Limited Company',m:['List of directors with address, DIN, PAN & share holding %','MCA certificate / search report','PAN','Certificate of incorporation / formation','Articles of association or INC-34 (digitally signed)','Memorandum of association or INC-33 (digitally signed)','Certificate of commencement of business (Public Ltd Co)','Certified copies of board resolution on letterhead'],o:['GST','UDYAM / MSME','Trade licence','IEC certificate','MCA search','FSSAI certificate','PCB permission','Personal visit report','RERA certificate'],note:['✍️ Check whether the company is active; show all loans taken; if a loan is taken, ask for NOC','✍️ Any shareholder with more than 10%: signature needed. If all 5 hold more than 10%, CIF/KYC of all','✍️ Commencement of business: one extra document (important)','✍️ IEC = Import Export Certificate','✍️ RERA notes are blurry, please verify']},
+ {n:'8. Public Charitable Trust',m:['PAN','Registration certificate with statutory / regulatory authority','Trust deed','Certified copies of board resolution on letterhead','Certified copy of rules and by-laws of the trust','List of present committee members with designation','Search report if registered (PTR)','Copy of registration on DARPAN portal'],o:['12A certificate is COMPULSORY'],note:['✍️ Address-proof side: trust deed, PAN, NGO DARPAN, trustee change report, present trustee report (PTR), "more secure"']},
+ {n:'9. Private / Family Trust / By Will',m:['PAN','Registration certificate with statutory / regulatory authority','Trust deed / copy of will','Certified copies of board resolution on letterhead','Personal / family will, if applicable','Certified copy of rules and by-laws of the trust','List of present committee members with designation','Search report if registered (PTR)','Copy of registration on DARPAN portal'],o:['12A certificate is COMPULSORY'],note:['✍️ Registration certificate, by-laws or trust deed, PTR, latest savings account']},
+ {n:'10. AOP / BOI / Artificial Judicial Person',m:['Certified copies of board resolution on letterhead','AOP deed','List of present committee members with designation'],note:['✍️ Address proof is needed separately']},
+ {n:'11. Credit Co-op Society',m:['PAN','Registration certificate with statutory / regulatory authority','Certified copy of rules and by-laws of the society','Certified copies of board resolution on letterhead','List of present committee members with designation','Search report if registered'],o:['GST (only if the society is registered under the 1860 Act)']},
+ {n:'12. Housing Service Society',m:['PAN','Registration certificate with statutory / regulatory authority','Certified copy of rules and by-laws of the society','Certified copies of board resolution on letterhead','List of present committee members with designation','Search report if registered'],o:['GST (only if the society is registered under the 1860 Act)'],note:['✍️ Handwritten note (blurry): the housing society must be registered for a savings account, otherwise only a corporate account will be opened. Please verify']},
+ {n:'13. Co-op Banks',m:['PAN','Registration certificate with statutory / regulatory authority','Certified copies of board resolution on letterhead','Bank RBI licence','Certificate of incorporation / formation','List of present committee members with designation','Bye laws'],o:['GST','Board of Directors list']}
+
+];
+function drawKyc(){
+  const q=$('#kycQ').value.trim().toLowerCase();
+  $('#kycList').innerHTML=KYC.filter(k=>!q||k.n.toLowerCase().includes(q)).map(k=>`<details><summary><span>${k.n}</span></summary><div class="body"><h4>Mandatory (any TWO)</h4><ul>${k.m.map(x=>`<li>${x}</li>`).join('')}</ul>${k.o?`<h4>Optional</h4><ul>${k.o.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}${k.a?`<h4>Address proof</h4><ul>${k.a.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}${k.note?`<h4>Notes</h4><ul>${k.note.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}</div></details>`).join('')||'<div class="note">No results</div>';
+}
+$('#kycQ').addEventListener('input',drawKyc);
+
+/* ---------- products ---------- */
+const PROD=[
+ ['FD Rates (Bardoli poster)',['1 – 4 years: 7.00% | 8.00%','Senior citizen: 7.50% | 8.65%','555 days special scheme: 7.25% | 7.60%','There are two rate columns. The poster\'s column headings are cut off, so confirm which column applies to whom.','A separate rate card applies to bulk deposits of ₹1 Cr and above (non-callable), effective 11 Dec 2026.']],
+ ['Current Account',['Start with just ₹5,000 AMB','NEFT / RTGS free through digital banking','Pay order / DD facility available','No charge for cash deposits up to ₹2 lakh per day','Mobile banking, net banking and corporate banking','Cash pickup facility*','POS machine facility*','QR code + soundbox facility* (soundbox free for a limited time)']],
+ ['Smart Soundbox Solutions',['Zero cost','Instant confirmation','Single reconciliation','Accepts credit cards','All-in-one QR']],
+ ['SPB POS Machine',['One-time setup ₹3,499 + GST','Monthly rental ₹99 + GST (SIM included)','Credit cards (Visa, Mastercard, others): 1.65% + GST','Debit cards Visa/Mastercard below ₹2,000: 0.40% + GST','Debit cards Visa/Mastercard above ₹2,000: 0.90% + GST','RuPay debit: NIL','UPI: NIL (until further notification from the Govt.)','Suitable for retail shops, restaurants, showrooms']],
+ ['Corporate Salary Account',['Zero balance account','Mobile and internet banking free','Free debit card','Free ATM transactions','Free bill payment, UPI, IMPS, NEFT (mobile banking)','Free accident insurance (as per NPCI policy)','Home loan, car loan, education loan and personal loan at attractive rates']],
+ ['Bardoli Branch (poster)',['105 years of trust','Safe locker facility (limited lockers), book today','24-hour ATM + BNA (cash deposit)','Digital banking: mobile, net banking, bill payment, QR, ASBA','Address: G/1–G/3, Center Point, Sarjan Society, Shastri Road, Bardoli, Surat 394601','Phone: 6357463408']],
+ ['Contacts',['Toll free: 1800 233 7722','Phone: 0261-2381600 (also 246 4621–24)','Loan department: 246 4586','Email: info@spcbl.in, loan@spcbl.in','Web: www.spcbl.in','Central office: Vasudhara Bhavan, Timaliyawad, Nanpura, Surat 395001']]
+
+];
+$('#prodList').innerHTML=PROD.map(p=>`<details><summary><span>${p[0]}</span></summary><div class="body"><ul>${p[1].map(x=>`<li>${x}</li>`).join('')}</ul></div></details>`).join('');
+
+/* ---------- init ---------- */
+drawRates();fillEmiTypes(false);drawPol();drawCh();drawKyc();
+$('#emiLimit').textContent=LIMITS.home;
+fd();emiCalc();takeover();show();
+})();
+</script>
+</body>
+</html>
