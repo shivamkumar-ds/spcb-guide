@@ -37,6 +37,7 @@ main{padding:12px 12px 40px;max-width:560px;margin:0 auto}
  <div class="tile" data-go="fd"><span class="ic">💰</span>FD Calculator<small>Quarterly compounding</small></div>
  <div class="tile" data-go="emi"><span class="ic">🧮</span>Loan EMI<small>All loan types</small></div>
  <div class="tile" data-go="takeover"><span class="ic">🔁</span>Home Loan Take-over<small>How much they save</small></div>
+ <div class="tile" data-go="case"><span class="ic">🏠</span>Home Loan Case<small>Eligibility, EMI &amp; costs</small></div>
  <div class="tile" data-go="policies"><span class="ic">📋</span>Loan Policies<small>Eligibility &amp; docs</small></div>
  <div class="tile" data-go="rates"><span class="ic">📈</span>Interest Rates<small>Editable list</small></div>
  <div class="tile" data-go="charges"><span class="ic">🏦</span>Account Charges<small>Savings &amp; Current</small></div>
@@ -132,6 +133,34 @@ input,select{width:100%;font-size:17px;padding:10px 12px;border:1px solid var(--
 </div>
 </section>
 
+<section class="view" id="v-case">
+<div class="card">
+ <h3>Property &amp; loan</h3>
+ <label>Property cost (₹)</label><input id="csV" type="text" inputmode="numeric" class="money" value="1,00,00,000">
+ <div class="row"><div><label>Bank finances up to (%)</label><input id="csL" type="number" inputmode="decimal" step="1" value="75"></div><div><label>Rate (% p.a.)</label><input id="csR" type="number" inputmode="decimal" step="0.05" value="7.40"></div></div>
+ <label>Tenure (years)</label><input id="csY" type="number" inputmode="numeric" value="20">
+ <label>Loan approved by bank (₹) <span style="color:#999">(leave blank = automatic: lowest of the limits below)</span></label><input id="csA" type="text" inputmode="numeric" class="money" value="50,00,000">
+</div>
+<div class="card">
+ <h3>Customer's monthly budget</h3>
+ <label>Monthly income (₹)</label><input id="csI" type="text" inputmode="numeric" class="money" value="1,00,000">
+ <div class="row"><div><label>Family members</label><input id="csF" type="number" inputmode="numeric" value="4"></div><div><label>Expense per member (₹)</label><input id="csP" type="text" inputmode="numeric" class="money" value="5,000"></div></div>
+ <label>Existing loan EMIs (₹ / month)</label><input id="csE" type="text" inputmode="numeric" class="money" value="10,000">
+ <label>SIP / investments (₹ / month) <span style="color:#999">(not deducted, it is an investment)</span></label><input id="csS" type="text" inputmode="numeric" class="money" value="10,000">
+ <label>Share of the remaining amount allowed for the new EMI (%)</label><input id="csU" type="number" inputmode="decimal" step="5" value="100">
+</div>
+<div class="res" id="csOut"></div>
+<div class="card">
+ <h3>Charges and documents for this loan</h3>
+ <div class="note" style="margin-top:0">Amounts below are for a ₹50 lakh approved loan. Edit them for another loan amount.</div>
+ <label>Share-linked FD (₹)</label><input id="csC1" type="text" inputmode="numeric" class="money" value="48,000">
+ <label>Title valuation (₹)</label><input id="csC2" type="text" inputmode="numeric" class="money" value="20,000">
+ <label>One share (₹)</label><input id="csC3" type="text" inputmode="numeric" class="money" value="187">
+ <label>Registered mortgage (₹)</label><input id="csC4" type="text" inputmode="numeric" class="money" value="16,800">
+ <label>Other expenses (₹)</label><input id="csC5" type="text" inputmode="numeric" class="money" value="1,000">
+</div>
+</section>
+
 <section class="view" id="v-policies">
 <style>
 details{background:var(--card);border:1px solid var(--bd);border-radius:12px;margin-bottom:8px;overflow:hidden}
@@ -183,7 +212,7 @@ summary span.r{background:#FFF4E5;color:#a85b00;border-radius:99px;padding:2px 1
 <script>
 (function(){
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const INR=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const INR=n=>(n<-0.5?'−':'')+'₹'+Math.abs(Math.round(n)).toLocaleString('en-IN');
 const NUM=(id,d=0)=>{const v=parseFloat(String($(id).value).replace(/,/g,''));return isFinite(v)?v:d};
 function emi(P,annual,n){const r=annual/1200;if(n<=0)return 0;if(r===0)return P/n;const f=Math.pow(1+r,n);return P*r*f/(f-1)}
 function nper(P,annual,e){const r=annual/1200;if(r===0)return P/e;if(e<=P*r)return Infinity;return -Math.log(1-P*r/e)/Math.log(1+r)}
@@ -191,7 +220,7 @@ function ym(n){n=Math.round(n);const y=Math.floor(n/12),m=n%12;return ((y?y+' yr
 const kv=(l,v)=>`<div class="kv"><span>${l}</span><b>${v}</b></div>`;
 
 /* ---------- navigation ---------- */
-const TITLES={home:'SPCB Quick Guide',fd:'FD Calculator',emi:'Loan EMI',takeover:'Home Loan Take-over',policies:'Loan Policies',rates:'Interest Rates',charges:'Account Charges',kyc:'KYC Documents',products:'Products & Contacts'};
+const TITLES={home:'SPCB Quick Guide',fd:'FD Calculator',emi:'Loan EMI',takeover:'Home Loan Take-over',case:'Home Loan Case',policies:'Loan Policies',rates:'Interest Rates',charges:'Account Charges',kyc:'KYC Documents',products:'Products & Contacts'};
 function show(){
   let h=(location.hash||'').replace('#','');if(!TITLES[h])h='home';
   $$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+h));
@@ -302,6 +331,38 @@ function takeover(){
   $('#toOut').innerHTML=h;
 }
 ['#toP','#toR1','#toR2','#toY','#toM','#toE','#toC'].forEach(s=>$(s).addEventListener('input',takeover));
+
+/* ---------- home loan case ---------- */
+function loanFor(E,annual,n){const r=annual/1200;return r===0?E*n:E*(Math.pow(1+r,n)-1)/(r*Math.pow(1+r,n))}
+function caseCalc(){
+  const V=NUM('#csV'),ltv=NUM('#csL'),R=NUM('#csR'),n=NUM('#csY')*12,inc=NUM('#csI'),fam=NUM('#csF')*NUM('#csP'),ex=NUM('#csE'),sip=NUM('#csS'),use=NUM('#csU',100)/100;
+  const out=$('#csOut');
+  if(V<=0||n<=0){out.innerHTML='<div class="l">Enter property cost and tenure</div>';return}
+  const ltvMax=V*ltv/100;
+  const surplus=inc-fam-ex, maxE=Math.max(0,surplus*use), incMax=loanFor(maxE,R,n);
+  const manual=NUM('#csA'), auto=Math.min(ltvMax,incMax), P=manual>0?manual:auto;
+  const e=emi(P,R,n), left=surplus-e, margin=Math.max(0,V-P);
+  const ch=[1,2,3,4,5].map(i=>NUM('#csC'+i)), chT=ch.reduce((a,b)=>a+b,0);
+  let h=`<div class="l">Loan amount</div><div class="big">${INR(P)}</div><div class="l">${manual>0?'Approved by bank':'Automatic (lowest of bank limit and income limit)'}</div><div style="height:8px"></div>`;
+  h+=`<div class="l">New EMI</div><div class="big">${INR(e)}</div>`;
+  h+=kv('Rate / tenure',R.toFixed(2)+'% / '+ym(n));
+  h+=`<div style="height:10px"></div><div class="l">Monthly budget</div>`;
+  h+=kv('Income',INR(inc))+kv('Family expenses ('+NUM('#csF')+' × '+INR(NUM('#csP'))+')','− '+INR(fam))+kv('Existing EMIs','− '+INR(ex));
+  h+=kv('Remaining before new EMI','<span style="color:#FFC77A">'+INR(surplus)+'</span>');
+  h+=kv('SIP ('+INR(sip)+')','not deducted')+kv('New EMI','− '+INR(e));
+  h+=kv('Left after new EMI','<span style="color:'+(left>=0?'#9be7b0':'#ff9b9b')+'">'+INR(left)+'</span>');
+  h+=kv('Total EMIs as % of income',((ex+e)/inc*100).toFixed(0)+'%');
+  if(left<0)h+='<div class="l" style="margin-top:6px">⚠️ The EMI is more than the customer can afford. Reduce the loan or extend the tenure.</div>';
+  else if(e>maxE)h+='<div class="l" style="margin-top:6px">⚠️ This EMI is above the allowed share of the remaining amount ('+INR(maxE)+').</div>';
+  h+=`<div style="height:10px"></div><div class="l">Limits</div>`;
+  h+=kv('Bank limit ('+ltv+'% of property)',INR(ltvMax))+kv('Income limit (EMI up to '+INR(maxE)+')',INR(incMax));
+  if(manual>ltvMax)h+='<div class="l" style="margin-top:4px">⚠️ Approved amount is above the bank limit.</div>';
+  if(manual>incMax)h+='<div class="l" style="margin-top:4px">⚠️ Approved amount is above what the income supports.</div>';
+  h+=`<div style="height:10px"></div><div class="l">Customer pays upfront</div>`;
+  h+=kv('Own contribution (property − loan)',INR(margin))+kv('Charges and documents',INR(chT))+kv('Total upfront','<span style="color:#FFC77A">'+INR(margin+chT)+'</span>');
+  out.innerHTML=h;
+}
+['#csV','#csL','#csR','#csY','#csA','#csI','#csF','#csP','#csE','#csS','#csU','#csC1','#csC2','#csC3','#csC4','#csC5'].forEach(s=>$(s).addEventListener('input',caseCalc));
 
 /* ---------- policies ---------- */
 const POL=[
@@ -444,7 +505,8 @@ if(window.Android){const u=$('#upd');u.style.display='inline';$('#ver').textCont
 drawRates();fillEmiTypes(false);drawPol();drawCh();drawKyc();
 $('#emiLimit').textContent=LIMITS.home;
 $$('.money').forEach(fmtMoney);
-fd();emiCalc();takeover();show();
+{const hr=RATES.find(r=>r.id==='home');if(hr)$('#csR').value=hr.r.toFixed(2)}
+fd();emiCalc();takeover();caseCalc();show();
 })();
 </script>
 </body>
